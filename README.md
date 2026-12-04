@@ -35,8 +35,6 @@ SARS-CoV-2 CT-scan dataset (64 × 64, batch size 128):
 | Centralized | **1.72 ± 0.04** | **48.17** |
 | FedAvg | 1.60 ± 0.03 | 134.98 |
 
-FID against the training set, and the experiments on data heterogeneity, number of clients and local epochs, are in the paper.
-
 ## Repository structure
 
 | File | Contents |
