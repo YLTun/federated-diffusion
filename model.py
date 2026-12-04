@@ -1,9 +1,10 @@
-import torch
-from torch import nn
+# Class-conditional residual U-Net, adapted from Katherine Crowson's
+# v-diffusion CIFAR-10 Colab notebook:
+# https://colab.research.google.com/drive/1IJkrrV-D7boSCLVKhi7t5docRYqORtm3
 
 import math
-
-# Define the model (a residual U-Net)
+import torch
+from torch import nn
 
 class ResidualBlock(nn.Module):
     def __init__(self, main, skip=None):
@@ -98,7 +99,7 @@ class DiffusionModel(nn.Module):
         timestep_embed = expand_to_planes(self.timestep_embed(log_snrs[:, None]), input.shape)
         class_embed = expand_to_planes(self.class_embed(cond), input.shape)
         return self.net(torch.cat([input, class_embed, timestep_embed], dim=1))
-    
+
     @property
     def device(self):
         return next(self.parameters()).device

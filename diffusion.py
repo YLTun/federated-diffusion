@@ -1,7 +1,9 @@
+# The noise schedule, sampling loop and loss are adapted from Katherine Crowson's
+# v-diffusion CIFAR-10 Colab notebook:
+# https://colab.research.google.com/drive/1IJkrrV-D7boSCLVKhi7t5docRYqORtm3
+
 import torch
 from tqdm import trange
-
-# Define the noise schedule and sampling loop
 
 def get_alphas_sigmas(log_snrs):
     """Returns the scaling factors for the clean image (alpha) and for the
@@ -57,12 +59,11 @@ def sample(model, x, steps, eta, classes):
 
 
 def diffusion_loss(model, reals, classes):
-    
     device = model.device
     # Use a low discrepancy quasi-random sequence to sample uniformly distributed
     # timesteps. This considerably reduces the between-batch variance of the loss.
     rng = torch.quasirandom.SobolEngine(1, scramble=True)
-    
+
     # Draw uniformly distributed continuous timesteps
     t = rng.draw(reals.shape[0])[:, 0].to(device)
 

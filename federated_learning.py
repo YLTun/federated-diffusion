@@ -12,7 +12,7 @@ def weighted_averaging(w_list, num_sample_list):
     w_avg = collections.OrderedDict()
 
     device = w_list[0][list(keys)[0]].device
-    
+
     for k in keys:
         w_avg[k] = torch.zeros(w_list[0][k].size()).to(device)   # Reshape w_avg to match local weights.
 
@@ -30,7 +30,7 @@ def local_update_fedavg(glob_model, client_loader, num_local_epochs, optim_args,
     device = local_model.device
     optimizer = torch.optim.Adam(local_model.parameters(), **optim_args)
     grad_scaler = torch.cuda.amp.GradScaler()
-    
+
     # Training.
     for epoch in range(num_local_epochs):
         for (x, y) in tqdm(client_loader, desc='epoch {}/{}'.format(epoch + 1, num_local_epochs)):
@@ -43,19 +43,19 @@ def local_update_fedavg(glob_model, client_loader, num_local_epochs, optim_args,
             grad_scaler.scale(loss).backward()
             grad_scaler.step(optimizer)
             grad_scaler.update()
-    
+
     # Evaluating.
     train_loss = evaluate_model(local_model, client_loader, diffusion_loss, tqdm_desc='local_train_loss')
-    
+
     # Return update.
     local_update_dict ={
         'local_w': local_model.state_dict(),
         'num_samples': len(client_loader.dataset),
         'train_loss': train_loss,
     }
-    
+
     if test_loader:
         test_loss = evaluate_model(local_model, test_loader, diffusion_loss, tqdm_desc='local_test_loss')
         local_update_dict['test_loss'] = test_loss
-    
+
     return local_update_dict
